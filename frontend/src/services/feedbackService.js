@@ -37,6 +37,21 @@ class FeedbackService {
     }
 
     /**
+     * Delete feedback by ID from the database
+     * @param {string} feedbackId - ID of the feedback to delete
+     * @returns {Promise<Object>} Response object
+     */
+    static async deleteFeedback(feedbackId) {
+        try {
+            const response = await axios.delete(`${API_BASE_URL}/feedback/${feedbackId}`);
+            return response.data;
+        } catch (error) {
+            console.error('Error deleting feedback:', error);
+            throw this.handleError(error);
+        }
+    }
+
+    /**
      * Centralized error handler
      * @param {Error} error - Axios error object
      * @returns {Error} Processed error with user-friendly message

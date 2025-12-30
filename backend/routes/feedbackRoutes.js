@@ -76,4 +76,45 @@ router.get('/', async (req, res) => {
     }
 });
 
+/**
+ * @route   DELETE /api/feedback/:id
+ * @desc    Delete a feedback entry by ID
+ * @access  Public
+ */
+router.delete('/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Validate ObjectId format
+        if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid feedback ID format'
+            });
+        }
+
+        // Find and delete the feedback
+        const deletedFeedback = await Feedback.findByIdAndDelete(id);
+
+        if (!deletedFeedback) {
+            return res.status(404).json({
+                success: false,
+                message: 'Feedback not found'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Feedback deleted successfully',
+            data: deletedFeedback
+        });
+    } catch (error) {
+        console.error('Error deleting feedback:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error. Unable to delete feedback.'
+        });
+    }
+});
+
 module.exports = router;

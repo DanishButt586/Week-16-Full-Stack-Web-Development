@@ -61,6 +61,29 @@ function App() {
         }
     };
 
+    /**
+     * Handle feedback deletion
+     * Removes feedback from database and updates UI
+     * @param {string} feedbackId - ID of feedback to delete
+     */
+    const handleDeleteFeedback = async (feedbackId) => {
+        if (!window.confirm('Are you sure you want to delete this feedback?')) {
+            return;
+        }
+
+        try {
+            const response = await FeedbackService.deleteFeedback(feedbackId);
+
+            if (response.success) {
+                // Refresh feedback list to remove deleted entry
+                await fetchFeedbacks();
+            }
+        } catch (err) {
+            setError(err.message);
+            console.error('Error deleting feedback:', err);
+        }
+    };
+
     return (
         <div className="app">
             <header className="app-header">
@@ -82,7 +105,11 @@ function App() {
                     )}
 
                     <FeedbackForm onSubmitSuccess={handleSubmitFeedback} />
-                    <FeedbackList feedbacks={feedbacks} loading={loading} />
+                    <FeedbackList
+                        feedbacks={feedbacks}
+                        loading={loading}
+                        onDelete={handleDeleteFeedback}
+                    />
                 </div>
             </main>
 
